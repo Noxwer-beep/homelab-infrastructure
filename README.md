@@ -1,19 +1,16 @@
-<div align="center">
-  <img src="assets/cat.png" width="72" alt="">
-  <h1>Homelab Infrastructure</h1>
-  <p><em>How the lab is put together, and why each decision was made.</em></p>
-  <p>
-    <a href="https://noxwer-beep.github.io/portfolio/homelab.html">Case study</a> ·
-    <a href="docs/01_Project_Overview.md">Start reading</a> ·
-    <a href="CHANGELOG.md">Changelog</a>
-  </p>
-</div>
+# Homelab Infrastructure
+
+How the lab is put together, and why: Proxmox VE, OPNsense, VLAN segmentation, ZFS
+storage, and a small SOC for detection work. I write it down so I can rebuild it and
+so I can explain a decision instead of guessing at it later. The mistakes are in here
+too.
+
+[Case study](https://noxwer-beep.github.io/portfolio/homelab.html) ·
+[Start reading](docs/01_Project_Overview.md) ·
+[SOC lab](docs/12_SOC_Lab.md) ·
+[Changelog](CHANGELOG.md)
 
 ---
-
-How the lab is put together, and why: Proxmox VE, OPNsense, VLAN segmentation and
-planned ZFS storage. I write it down for two reasons — so I can rebuild it, and so I can
-explain a decision instead of guessing at it later. The mistakes are in here too.
 
 > **Addressing is redacted.** Exact IPs, the VLAN port map and the master PDF live in a
 > private vault. What is published here is the design reasoning and the configuration
@@ -27,6 +24,17 @@ The lab is watched and audited by two tools of mine:
   Declares what should be running, checks it, and reports what changed.
 - **[Vantage](https://github.com/Noxwer-beep/vantage)** — authorized recon and
   vulnerability triage, used against the deliberately vulnerable lab subnet.
+
+### SOC lab
+
+Since late 2026 the lab also runs a small SOC: Wazuh agents on the Linux hosts, an
+OPNsense feed, a Splunk alert index (`wazuh_alerts`) and a Cowrie honeypot in an isolated
+VLAN. A deterministic forwarder moves alerts from Wazuh to Splunk every 30 seconds; the
+Wazuh integration daemon would not run the script reliably in this version.
+
+The data flow, local Wazuh rules, attack/defence tests and isolation checks are in
+**[docs/12_SOC_Lab.md](docs/12_SOC_Lab.md)**. Addresses and credentials are redacted;
+the public version describes the design, not the live network.
 
 ## Repository structure
 
@@ -55,6 +63,7 @@ compilation, and the engineering vault (decisions, runbooks, build logs).
 | `09_Issues_and_Solutions.md` | what broke and what fixed it |
 | `10_Lessons_Learned.md` | what I would do differently |
 | `11_Best_Practices.md` | the rules that survived contact |
+| `12_SOC_Lab.md` | Wazuh, Splunk, Cowrie, local rules and detection tests |
 | `999_Appendix_Diagrams.md` | diagrams and reference material |
 
 ## Architecture overview
